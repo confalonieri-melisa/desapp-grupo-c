@@ -61,8 +61,22 @@
     {
       "idx": 9,
       "version": "7",
+      "when": 1795600000000,
+      "tag": "0009_ranking_publication_revision",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1795601000000,
+      "tag": "0010_player_quotes_ranking_index",
+      "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
       "when": 1795451000000,
-      "tag": "0009_p2p_token_reservations",
+      "tag": "0011_p2p_token_reservations",
       "breakpoints": true
     }
   ]
