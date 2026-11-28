@@ -45,7 +45,6 @@ export default function PlayerTradingSection({
   const selected = snapshot ? selectPlayerPosition(snapshot, playerId) : null;
   const quoteValue = quotes.current?.quoteValue;
   const [view, setView] = useState("buy");
-  const [operationType, setOperationType] = useState<"BUY" | "SELL">("BUY");
   const dialogRef = useRef<HTMLDialogElement>(null);
   const cancelRef = useRef<HTMLButtonElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -109,7 +108,7 @@ export default function PlayerTradingSection({
         <div>
           {role === "INVESTOR" && view === "buy" && pool && pool.status !== "success" && (
             <p role="status">
-              Disponibilidad del pool no confirmada.{" "}
+              Disponibilidad para compra directa no confirmada.{" "}
               <button type="button" onClick={() => void pool.refresh()}>
                 Reintentar disponibilidad
               </button>
@@ -126,15 +125,17 @@ export default function PlayerTradingSection({
                 quoteValue={quoteValue}
                 portfolio={portfolio}
                 snapshot={snapshot}
-                selected={selected}
                 trading={trading}
-                operationType={operationType}
-                onOperationTypeChange={setOperationType}
                 triggerRef={triggerRef}
               />
             )}
           {p2p && view === "sell" && role === "INVESTOR" && !p2p.forbidden && (
-            <P2PPublishForm p2p={p2p} holding={selected?.quantity ?? null} />
+            <P2PPublishForm
+              p2p={p2p}
+              availableQuantity={selected?.availableQuantity ?? null}
+              totalQuantity={selected?.quantity ?? null}
+              reservedQuantity={selected?.reservedQuantity ?? null}
+            />
           )}
         </div>
         {p2p && (

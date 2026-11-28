@@ -19,7 +19,11 @@ export function classifyP2PError(error: unknown) {
   };
 }
 
-export function validatePublish(quantityText: string, priceText: string, holding: number | null) {
+export function validatePublish(
+  quantityText: string,
+  priceText: string,
+  availableQuantity: number | null,
+) {
   const quantity = Number(quantityText),
     unitPrice = Number(priceText);
   let quantityError: string | null = null,
@@ -31,7 +35,7 @@ export function validatePublish(quantityText: string, priceText: string, holding
     quantity > 2147483647
   )
     quantityError = "Ingresá una cantidad entera positiva hasta 2.147.483.647";
-  else if (holding === null || quantity > holding)
+  else if (availableQuantity === null || quantity > availableQuantity)
     quantityError = "Tenencia no disponible o insuficiente";
   if (
     !/^\d+(\.\d{1,2})?$/.test(priceText) ||

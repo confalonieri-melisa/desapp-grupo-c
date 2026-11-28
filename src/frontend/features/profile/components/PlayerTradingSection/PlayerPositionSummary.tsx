@@ -1,3 +1,12 @@
+import {
+  ChartColumn,
+  CircleCheck,
+  CircleDollarSign,
+  Coins,
+  LockKeyhole,
+  TrendingUp,
+  Wallet,
+} from "lucide-react";
 import type { PlayerPositionSelection } from "../../utils/player-trading";
 import { formatCredits, formatTradingNumber } from "../../utils/player-trading";
 import styles from "./PlayerTradingSection.module.scss";
@@ -22,9 +31,21 @@ export default function PlayerPositionSummary({
       <dl className={styles.metrics}>
         <div>
           <dt>
-            <Coins size={16} aria-hidden="true" /> Cantidad
+            <Coins size={16} aria-hidden="true" /> Tenencia total
           </dt>
           <dd>{formatTradingNumber(selected.quantity)} tokens</dd>
+        </div>
+        <div>
+          <dt>
+            <LockKeyhole size={16} aria-hidden="true" /> Reservados en ofertas
+          </dt>
+          <dd>{formatTradingNumber(selected.reservedQuantity)} tokens</dd>
+        </div>
+        <div>
+          <dt>
+            <CircleCheck size={16} aria-hidden="true" /> Disponibles para publicar
+          </dt>
+          <dd>{formatTradingNumber(selected.availableQuantity)} tokens</dd>
         </div>
         <div>
           <dt>
@@ -54,4 +75,3 @@ export default function PlayerPositionSummary({
     </div>
   );
 }
-import { ChartColumn, Coins, TrendingUp, Wallet, CircleDollarSign } from "lucide-react";

@@ -62,7 +62,10 @@ export default function P2PConfirmationDialog({
           {c.type === "publish" && (
             <p className={styles.infoBox}>
               <Info size={18} aria-hidden="true" />
-              <span>Los tokens no se reservan ni se transfieren al publicar.</span>
+              <span>
+                Los tokens quedan reservados mientras la oferta esté abierta. Se liberan al cancelar
+                y se consumen si se completa.
+              </span>
             </p>
           )}
           <div className={styles.dialogActions}>

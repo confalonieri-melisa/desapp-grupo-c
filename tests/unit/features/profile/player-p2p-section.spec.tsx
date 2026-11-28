@@ -59,17 +59,22 @@ it("focuses cancel, handles Escape and returns focus without submitting", () => 
 });
 
 import P2PPublishForm from "@/frontend/features/profile/components/PlayerTradingSection/P2PPublishForm";
-it("associates publish fields and errors and describes no reservation", () => {
+it("associates publish fields and errors and describes reservation", () => {
   const p2p = {
     ...state(),
     draft: { quantity: "2", price: "1.001" },
     setDraft: vi.fn(),
     openPublish: vi.fn(),
   };
-  render(<P2PPublishForm p2p={p2p as unknown as ReturnType<typeof useP2POffers>} holding={5} />);
+  render(
+    <P2PPublishForm
+      p2p={p2p as unknown as ReturnType<typeof useP2POffers>}
+      availableQuantity={5}
+    />,
+  );
   expect(screen.getByLabelText("Precio fijo por token").getAttribute("aria-invalid")).toBe("true");
   expect((screen.getByText("Revisar publicación") as HTMLButtonElement).disabled).toBe(true);
-  expect(screen.getByText(/no se reservan/)).toBeTruthy();
+  expect(screen.getByText(/quedan reservados/)).toBeTruthy();
 });
 
 it("keeps own cancellation inline in the single mixed list", () => {
@@ -105,7 +110,7 @@ it.each([
     },
   } as unknown as PlayerTradingSectionProps;
   render(<PlayerTradingSection {...props} />);
-  expect(!!screen.queryByText("Comprar al pool")).toBe(visible);
+  expect(!!screen.queryByText("Comprar directamente")).toBe(visible);
   expect(screen.getByText("Ofertas disponibles")).toBeTruthy();
   expect(screen.getByRole("button", { name: "Vender" })).toBeTruthy();
 });

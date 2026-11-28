@@ -20,6 +20,7 @@ import { usePlayerQuotes } from "@/frontend/features/profile/hooks/usePlayerQuot
 import { usePlayerTrading } from "@/frontend/features/profile/hooks/usePlayerTrading";
 import { usePoolAvailability } from "@/frontend/features/profile/hooks/usePoolAvailability";
 import { useP2POffers } from "@/frontend/features/profile/hooks/useP2POffers";
+import { getAvailableQuantity } from "@/frontend/features/profile/utils/player-trading";
 import styles from "./PlayerProfilePage.module.scss";
 
 export default function PlayerProfilePage() {
@@ -68,9 +69,10 @@ export default function PlayerProfilePage() {
     {
       userId: user?.id ?? "",
       balance: trading.portfolio.snapshot?.creditBalance ?? null,
-      holding: trading.portfolio.snapshot
-        ? (trading.portfolio.snapshot.items.find((p) => p.playerId === confirmedPlayer?.id)
-            ?.quantity ?? 0)
+      availableQuantity: trading.portfolio.snapshot
+        ? getAvailableQuantity(
+            trading.portfolio.snapshot.items.find((p) => p.playerId === confirmedPlayer?.id),
+          )
         : null,
       operable: user?.role === "INVESTOR",
     },

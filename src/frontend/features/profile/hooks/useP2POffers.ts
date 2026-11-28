@@ -33,7 +33,12 @@ export function useP2POffers(
   playerId: string,
   onUnauthorized: () => void,
   refreshPortfolio: () => Promise<boolean | undefined> = async () => true,
-  finance?: { userId: string; balance: number | null; holding: number | null; operable: boolean },
+  finance?: {
+    userId: string;
+    balance: number | null;
+    availableQuantity: number | null;
+    operable: boolean;
+  },
 ) {
   const scope = JSON.stringify([token, playerId]);
   const [state, setState] = useState<State>({ scope: "", offers: [], status: "idle", error: null });
@@ -128,6 +133,11 @@ export function useP2POffers(
     intent.current = { scope, ...value };
     setAction({ scope, confirmation: value, result: { status: "idle" } });
   };
+  const refreshPortfolioAfterMutation = async (actionEpoch: number) => {
+    const ok = await refreshPortfolio().catch(() => false);
+    if (current.current === scope && epoch.current === actionEpoch && !ok)
+      setAction((old) => ({ ...old, result: { ...old.result, portfolioFailed: true } }));
+  };
   const confirm = async () => {
     const c = scoped.confirmation;
     if (
@@ -145,7 +155,7 @@ export function useP2POffers(
     if (
       c?.type === "publish" &&
       finance &&
-      validatePublish(String(c.quantity), String(c.unitPrice), finance.holding).error
+      validatePublish(String(c.quantity), String(c.unitPrice), finance.availableQuantity).error
     )
       return;
     if (!token || !c || busy.current || current.current !== scope) return;
@@ -175,6 +185,7 @@ export function useP2POffers(
           offers: [...old.offers.filter((o) => o.id !== published.id), published],
         }));
         void refresh();
+        await refreshPortfolioAfterMutation(actionEpoch);
         return;
       }
       if (c.type === "cancel") {
@@ -187,15 +198,14 @@ export function useP2POffers(
         });
         setState((old) => ({ ...old, offers: old.offers.filter((o) => o.id !== c.offer.id) }));
         void refresh();
+        await refreshPortfolioAfterMutation(actionEpoch);
         return;
       }
       const receipt = await acceptP2POffer(token, c.offer.id, c.key);
       if (current.current !== scope || epoch.current !== actionEpoch) return;
       setAction({ scope, confirmation: null, result: { status: "succeeded", receipt } });
       void refresh();
-      const ok = await refreshPortfolio().catch(() => false);
-      if (current.current === scope && epoch.current === actionEpoch)
-        setAction((old) => ({ ...old, result: { ...old.result, portfolioFailed: !ok } }));
+      await refreshPortfolioAfterMutation(actionEpoch);
     } catch (error) {
       if (current.current !== scope || epoch.current !== actionEpoch) return;
       if ((error as { status?: number }).status === 401) {
@@ -238,7 +248,7 @@ export function useP2POffers(
     forbidden: forbidden === scope,
     draft: draft.scope === scope ? draft : { scope, quantity: "", price: "" },
     setDraft: (quantity: string, price: string) => setDraft({ scope, quantity, price }),
-    openPublish: (holding: number | null) => {
+    openPublish: (availableQuantity: number | null) => {
       if (
         busy.current ||
         forbidden === scope ||
@@ -248,7 +258,7 @@ export function useP2POffers(
       )
         return;
       const d = draft.scope === scope ? draft : { quantity: "", price: "" };
-      const v = validatePublish(d.quantity, d.price, holding);
+      const v = validatePublish(d.quantity, d.price, availableQuantity);
       if (!v.error)
         setAction({
           scope,

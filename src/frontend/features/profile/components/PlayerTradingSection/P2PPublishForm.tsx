@@ -6,26 +6,43 @@ import { validatePublish } from "../../utils/p2p-trading";
 import { formatP2PCredits as formatCredits } from "../../utils/p2p-trading";
 export default function P2PPublishForm({
   p2p,
-  holding,
+  availableQuantity,
+  totalQuantity,
+  reservedQuantity,
 }: {
   p2p: ReturnType<typeof useP2POffers>;
-  holding: number | null;
+  availableQuantity: number | null;
+  totalQuantity?: number | null;
+  reservedQuantity?: number | null;
 }) {
   const id = useId();
   const d = p2p.draft;
-  const v = validatePublish(d.quantity, d.price, holding);
+  const v = validatePublish(d.quantity, d.price, availableQuantity);
   return (
     <form
       className={styles.publishPanel}
       onSubmit={(e) => {
         e.preventDefault();
-        p2p.openPublish(holding);
+        p2p.openPublish(availableQuantity);
       }}
     >
       <h3 className={styles.iconHeading}>
         <Tag size={20} aria-hidden="true" /> Publicar oferta
       </h3>
-      <p className={styles.availability}>Tenencia disponible: {holding ?? "No confirmada"}</p>
+      <div className={styles.availabilitySummary} aria-label="Disponibilidad de tokens">
+        <p>
+          <span>Tenencia total</span>
+          <strong>{totalQuantity ?? "No confirmada"}</strong>
+        </p>
+        <p>
+          <span>Reservados en ofertas</span>
+          <strong>{reservedQuantity ?? "No confirmada"}</strong>
+        </p>
+        <p>
+          <span>Disponibles para publicar</span>
+          <strong>{availableQuantity ?? "No confirmada"}</strong>
+        </p>
+      </div>
       <label htmlFor={id + "q"}>Cantidad completa</label>
       <input
         id={id + "q"}
@@ -49,7 +66,9 @@ export default function P2PPublishForm({
       {!v.error && <p>Total {formatCredits(v.total)}</p>}
       <p className={styles.infoBox}>
         <Info size={18} aria-hidden="true" />
-        <span>Los tokens no se reservan ni se transfieren al publicar.</span>
+        <span>
+          Los tokens publicados quedan reservados hasta que la oferta se cancele o se complete.
+        </span>
       </p>
       <button type="submit" disabled={!!v.error || p2p.result.status === "submitting"}>
         Revisar publicación

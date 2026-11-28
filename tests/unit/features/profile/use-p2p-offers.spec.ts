@@ -19,17 +19,17 @@ vi.mock("@/frontend/services/client/p2p-offers.service", () => ({
 }));
 import { useP2POffers } from "@/frontend/features/profile/hooks/useP2POffers";
 beforeEach(() => vi.clearAllMocks());
-function setup() {
+function setup(refreshPortfolio = vi.fn().mockResolvedValue(true)) {
   const h = createHookHarness();
   m.state.mockImplementation(h.useState);
   m.ref.mockImplementation(h.useRef);
   m.effect.mockImplementation(h.useEffect);
   const unauthorized = vi.fn();
   const render = (token = "jwt", id = playerId) =>
-    h.render(() => useP2POffers(token, id, unauthorized));
+    h.render(() => useP2POffers(token, id, unauthorized, refreshPortfolio));
   render();
   h.commit();
-  return { ...h, render, unauthorized };
+  return { ...h, render, unauthorized, refreshPortfolio };
 }
 it("loads once and explicitly refreshes without polling", async () => {
   m.get.mockResolvedValue([offer]);
@@ -131,6 +131,22 @@ it("keeps published offer locally when refresh fails and reconciles successful G
   m.get.mockResolvedValue([]);
   await h.render().refresh();
   expect(h.render().offers).toEqual([]);
+  h.cleanup();
+});
+
+it.each(["publish", "cancel"] as const)("refreshes the portfolio after %s", async (kind) => {
+  m.get.mockResolvedValue([offer]);
+  m.publish.mockResolvedValue(offer);
+  m.cancel.mockResolvedValue(undefined);
+  const refreshPortfolio = vi.fn().mockResolvedValue(true);
+  const h = setup(refreshPortfolio);
+  await flushPromises();
+  if (kind === "publish") {
+    h.render().setDraft("2", "12.35");
+    h.render().openPublish(5);
+  } else h.render().openCancel(offer, offer.sellerId);
+  await h.render().confirm();
+  expect(refreshPortfolio).toHaveBeenCalledOnce();
   h.cleanup();
 });
 

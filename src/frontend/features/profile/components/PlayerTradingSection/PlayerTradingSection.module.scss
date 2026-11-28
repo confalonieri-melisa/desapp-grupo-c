@@ -477,6 +477,30 @@
   color: var(--dusty-violet);
   font-size: 0.85rem;
 }
+.availabilitySummary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.5rem;
+  margin: 0.25rem 0 0.5rem;
+}
+.availabilitySummary p {
+  display: grid;
+  gap: 0.2rem;
+  margin: 0 !important;
+  padding: 0.65rem;
+  border-radius: 8px;
+  background: #f9f3f7;
+  color: var(--dusty-violet);
+  font-size: 0.76rem;
+}
+.availabilitySummary p:last-child {
+  background: #eef8f2;
+  color: #24613f;
+}
+.availabilitySummary strong {
+  color: var(--crimson-violet);
+  font-size: 0.95rem;
+}
 .tradePanel .availability {
   margin-top: 0.4rem;
 }
@@ -579,6 +603,9 @@
   }
 }
 @media (max-width: 560px) {
+  .availabilitySummary {
+    grid-template-columns: 1fr;
+  }
   .offerTable,
   .offerTable tbody,
   .offerTable tr,
