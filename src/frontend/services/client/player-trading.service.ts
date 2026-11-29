@@ -1,6 +1,10 @@
 export interface PortfolioItem {
   playerId: string;
   quantity: number;
+  /** Tokens locked by open P2P offers. Optional for compatibility with old mocks. */
+  reservedQuantity?: number;
+  /** Tokens that can still be sold or published in a P2P offer. */
+  availableQuantity?: number;
   averagePurchasePrice: number;
   currentQuoteValue: number | null;
   currentValue: number | null;

@@ -7,6 +7,15 @@ export interface PlayerPositionSelection {
   isPortfolioEmpty: boolean;
   position: PortfolioItem | null;
   quantity: number;
+  reservedQuantity: number;
+  availableQuantity: number;
+}
+
+export function getAvailableQuantity(position: PortfolioItem | null | undefined): number {
+  if (!position) return 0;
+  return (
+    position.availableQuantity ?? Math.max(0, position.quantity - (position.reservedQuantity ?? 0))
+  );
 }
 
 export function selectPlayerPosition(
@@ -14,10 +23,14 @@ export function selectPlayerPosition(
   playerId: string,
 ): PlayerPositionSelection {
   const position = portfolio.items.find((item) => item.playerId === playerId) ?? null;
+  const quantity = position?.quantity ?? 0;
+  const reservedQuantity = position?.reservedQuantity ?? 0;
   return {
     isPortfolioEmpty: portfolio.items.length === 0,
     position,
-    quantity: position?.quantity ?? 0,
+    quantity,
+    reservedQuantity,
+    availableQuantity: getAvailableQuantity(position),
   };
 }
 
@@ -55,6 +68,7 @@ export function validateBuyQuantity(
   text: string,
   quoteValue: number | null,
   creditBalance: number | null,
+  availableQuantity?: number | null,
 ): BuyQuantityValidation {
   const quantity = parseTokenQuantity(text);
   if (quantity === null)
@@ -69,6 +83,15 @@ export function validateBuyQuantity(
   if (creditBalance === null || !Number.isFinite(creditBalance)) {
     return { quantity, estimatedTotal: null, error: "No hay saldo vigente disponible" };
   }
+  if (
+    availableQuantity !== undefined &&
+    (availableQuantity === null || quantity > availableQuantity)
+  )
+    return {
+      quantity,
+      estimatedTotal: null,
+      error: "Cantidad superior a la disponibilidad confirmada para compra directa",
+    };
   const estimatedTotal = estimatedOrderTotal(quantity, quoteValue);
   if (!Number.isFinite(estimatedTotal) || estimatedTotal > creditBalance) {
     return { quantity, estimatedTotal, error: "El saldo disponible no alcanza para esta compra" };
@@ -110,7 +133,7 @@ export function classifyBuyError(error: unknown): OrderFailure {
     return {
       kind: "rejected",
       code: "pool_tokens",
-      message: "El pool central no tiene tokens suficientes para esta compra",
+      message: "No hay tokens suficientes para la compra directa",
     };
   }
   if (status === 409 && message === "The central pool cannot operate as an investor") {
@@ -191,7 +214,7 @@ export function classifySellError(error: unknown): OrderFailure {
     return {
       kind: "rejected",
       code: "pool_balance",
-      message: "El pool central no tiene saldo suficiente para esta venta",
+      message: "No hay saldo suficiente para la venta directa",
     };
   }
   if (status === 409 && message === "The central pool cannot operate as an investor") {

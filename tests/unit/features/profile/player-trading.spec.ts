@@ -9,6 +9,7 @@ import {
   estimatedOrderTotal,
   formatCredits,
   formatTradingNumber,
+  getAvailableQuantity,
   parseTokenQuantity,
   selectPlayerPosition,
   validateBuyQuantity,
@@ -25,6 +26,14 @@ const ownPosition: PortfolioItem = {
 };
 
 describe("posición del jugador en el perfil", () => {
+  it("uses the API availability and falls back to total minus reserved", () => {
+    expect(
+      getAvailableQuantity({ ...ownPosition, reservedQuantity: 2, availableQuantity: 1 }),
+    ).toBe(1);
+    expect(getAvailableQuantity({ ...ownPosition, reservedQuantity: 2 })).toBe(1);
+    expect(getAvailableQuantity(null)).toBe(0);
+  });
+
   it("selecciona únicamente el playerId exacto y conserva las métricas recibidas", () => {
     const other = {
       ...ownPosition,
@@ -38,6 +47,8 @@ describe("posición del jugador en el perfil", () => {
       isPortfolioEmpty: false,
       position: ownPosition,
       quantity: 3,
+      reservedQuantity: 0,
+      availableQuantity: 3,
     });
     expect(snapshot.items[0]).toBe(other);
     expect(ownPosition.currentValue).toBe(-2);
@@ -49,13 +60,21 @@ describe("posición del jugador en el perfil", () => {
       isPortfolioEmpty: true,
       position: null,
       quantity: 0,
+      reservedQuantity: 0,
+      availableQuantity: 0,
     });
     expect(
       selectPlayerPosition(
         { creditBalance: 13, items: [{ ...ownPosition, playerId: "player-2" }] },
         "player-1",
       ),
-    ).toEqual({ isPortfolioEmpty: false, position: null, quantity: 0 });
+    ).toEqual({
+      isPortfolioEmpty: false,
+      position: null,
+      quantity: 0,
+      reservedQuantity: 0,
+      availableQuantity: 0,
+    });
   });
 
   it("representa tenencia cero sin crear promedio, valor o PnL de una posición inexistente", () => {

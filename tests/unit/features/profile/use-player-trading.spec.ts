@@ -695,7 +695,7 @@ describe("usePlayerTrading SELL", () => {
 
   it.each([
     ["Insufficient token holding", /tenencia/i],
-    ["Insufficient central pool balance", /pool/i],
+    ["Insufficient central pool balance", /venta directa/i],
     ["Unknown conflict", /rechazada|rechazó/i],
   ])("rejects 409 %s without inventing a successful sale", async (message, expectedMessage) => {
     mocks.sell.mockRejectedValue(Object.assign(new Error(message), { status: 409 }));
@@ -796,4 +796,14 @@ describe("usePlayerTrading SELL", () => {
     expect(mocks.get).toHaveBeenCalledTimes(2);
     h.cleanup();
   });
+});
+
+it("returns explicit success and failure from portfolio refresh", async () => {
+  mocks.get.mockResolvedValue(snapshot);
+  const h = setup();
+  await flushPromises();
+  expect(await h.render().refreshPortfolio()).toBe(true);
+  mocks.get.mockRejectedValue(new Error("Offline"));
+  expect(await h.render().refreshPortfolio()).toBe(false);
+  h.cleanup();
 });

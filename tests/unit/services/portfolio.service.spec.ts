@@ -68,6 +68,8 @@ describe("PortfolioService", () => {
         {
           playerId: "player-id",
           quantity: 3,
+          reservedQuantity: 0,
+          availableQuantity: 3,
           averagePurchasePrice: 10,
           currentQuoteValue: 12.5,
           currentValue: 37.5,

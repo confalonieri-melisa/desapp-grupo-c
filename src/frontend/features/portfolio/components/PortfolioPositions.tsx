@@ -6,6 +6,7 @@ import { ArrowRight, Search } from "lucide-react";
 import type { PortfolioSnapshot } from "@/frontend/services/client/player-trading.service";
 import type { PlayerApiDetail } from "@/frontend/services/client/player.service";
 import { formatCredits, formatNumber } from "../portfolio";
+import { getAvailableQuantity } from "@/frontend/features/profile/utils/player-trading";
 import { PortfolioPlayer } from "./PortfolioPlayer";
 import styles from "@/app/portfolio/PortfolioPage.module.scss";
 
@@ -56,6 +57,8 @@ export function PortfolioPositions({
           <div className={styles.positionHeader} aria-hidden="true">
             <span>Jugador</span>
             <span>Tenencia</span>
+            <span>Reservados</span>
+            <span>Disponibles</span>
             <span>Precio promedio</span>
             <span>Cotización actual</span>
             <span>Valor actual</span>
@@ -75,6 +78,18 @@ export function PortfolioPositions({
                     <dt>Tenencia</dt>
                     <dd>
                       {formatNumber(item.quantity)} <small>tokens</small>
+                    </dd>
+                  </div>
+                  <div className={styles.reserved}>
+                    <dt>Reservados</dt>
+                    <dd>
+                      {formatNumber(item.reservedQuantity ?? 0)} <small>tokens</small>
+                    </dd>
+                  </div>
+                  <div className={styles.available}>
+                    <dt>Disponibles</dt>
+                    <dd>
+                      {formatNumber(getAvailableQuantity(item))} <small>tokens</small>
                     </dd>
                   </div>
                   <div>

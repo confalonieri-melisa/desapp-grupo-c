@@ -18,6 +18,9 @@ import {
 import { usePlayerProfile } from "@/frontend/features/profile/hooks/usePlayerProfile";
 import { usePlayerQuotes } from "@/frontend/features/profile/hooks/usePlayerQuotes";
 import { usePlayerTrading } from "@/frontend/features/profile/hooks/usePlayerTrading";
+import { usePoolAvailability } from "@/frontend/features/profile/hooks/usePoolAvailability";
+import { useP2POffers } from "@/frontend/features/profile/hooks/useP2POffers";
+import { getAvailableQuantity } from "@/frontend/features/profile/utils/player-trading";
 import styles from "./PlayerProfilePage.module.scss";
 
 export default function PlayerProfilePage() {
@@ -45,10 +48,34 @@ export default function PlayerProfilePage() {
     confirmedPlayer?.id ?? "",
     handleUnauthorized,
   );
+  const pool = usePoolAvailability(
+    confirmedPlayer ? token : null,
+    confirmedPlayer?.id ?? "",
+    handleUnauthorized,
+  );
   const trading = usePlayerTrading(
     confirmedPlayer ? token : null,
     confirmedPlayer?.id ?? "",
     handleUnauthorized,
+    pool.availableQuantity,
+    pool.refresh,
+  );
+
+  const p2p = useP2POffers(
+    confirmedPlayer ? token : null,
+    confirmedPlayer?.id ?? "",
+    handleUnauthorized,
+    trading.refreshPortfolio,
+    {
+      userId: user?.id ?? "",
+      balance: trading.portfolio.snapshot?.creditBalance ?? null,
+      availableQuantity: trading.portfolio.snapshot
+        ? getAvailableQuantity(
+            trading.portfolio.snapshot.items.find((p) => p.playerId === confirmedPlayer?.id),
+          )
+        : null,
+      operable: user?.role === "INVESTOR",
+    },
   );
 
   useEffect(() => {
@@ -100,6 +127,9 @@ export default function PlayerProfilePage() {
               role={user?.role ?? ""}
               quotes={quotes}
               trading={trading}
+              pool={pool}
+              p2p={p2p}
+              userId={user?.id ?? ""}
             />
           </>
         )}

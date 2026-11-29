@@ -7,6 +7,8 @@ import { ValuationRepository } from "@/backend/repositories/valuation.repository
 export interface PortfolioItem {
   playerId: string;
   quantity: number;
+  reservedQuantity: number;
+  availableQuantity: number;
   averagePurchasePrice: number;
   currentQuoteValue: number | null;
   currentValue: number | null;
@@ -43,6 +45,8 @@ export class PortfolioService {
     return {
       playerId: position.playerId,
       quantity: position.quantity,
+      reservedQuantity: position.reservedQuantity,
+      availableQuantity: position.availableQuantity(),
       averagePurchasePrice: position.averagePurchasePrice,
       currentQuoteValue,
       currentValue: currentQuoteValue === null ? null : position.currentValueAt(currentQuoteValue),

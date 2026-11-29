@@ -189,10 +189,10 @@
 .positionHeader,
 .positionRow {
   display: grid;
-  grid-template-columns: minmax(200px, 2fr) repeat(4, minmax(110px, 1fr)) minmax(145px, 1.35fr) 72px;
+  grid-template-columns: minmax(200px, 2fr) repeat(6, minmax(110px, 1fr)) minmax(145px, 1.35fr) 72px;
   gap: 0.7rem;
   align-items: center;
-  min-width: 1050px;
+  min-width: 1240px;
 }
 
 .positionHeader {
@@ -299,6 +299,14 @@
 .gain dd,
 .chartAmount.gain {
   color: #159954;
+}
+
+.available dd {
+  color: #159954;
+}
+
+.reserved dd {
+  color: #9a5a18;
 }
 
 .loss dd,
@@ -487,6 +495,9 @@
 }
 
 .notice button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
   padding: 0.6rem 1rem;
   color: white;
   background: #4d1838;
@@ -501,7 +512,7 @@
   }
   .positionHeader,
   .positionRow {
-    min-width: 1050px;
+    min-width: 1240px;
   }
 }
 
